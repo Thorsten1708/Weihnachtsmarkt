@@ -284,16 +284,28 @@ function inp(c,i,f,label,ph,val){return `<div><label>${label}</label><input type
 // ---------- Standort ----------
 function locHtml(c,i,x){
   if(x.lat==null)return 'Noch kein Standort. Tippe direkt am Stand auf den Button.';
-  return `📍 gespeichert (±${x.acc} m)${x.acc>50?' – ⚠ ungenau, am Stand wiederholen':''} · <a href="#" onclick="clearLoc('${c}',${i});return false">entfernen</a>`;
+  return `📍 gespeichert (±${x.acc} m)${x.acc>25?' – ⚠ ungenau, am Stand wiederholen':''} · <a href="#" onclick="clearLoc('${c}',${i});return false">entfernen</a>`;
 }
 function getLoc(c,i){
   const el=$('loc-'+c+'-'+i);
   if(!navigator.geolocation){el.textContent='Standort wird von diesem Browser nicht unterstützt.';return}
-  el.textContent='Standort wird ermittelt …';
-  navigator.geolocation.getCurrentPosition(p=>{
-    const x=S[c][i];x.lat=+p.coords.latitude.toFixed(6);x.lon=+p.coords.longitude.toFixed(6);x.acc=Math.round(p.coords.accuracy);
+  // Mehrere Messungen über ca. 8 s, die genaueste wird gespeichert
+  let best=null,left=8,wid=null,done=false;
+  const finish=()=>{
+    if(done)return;done=true;
+    navigator.geolocation.clearWatch(wid);clearInterval(tick);
+    if(!best){el.textContent='Standort gerade nicht verfügbar. Bitte noch einmal versuchen.';return}
+    const x=S[c][i];x.lat=+best.latitude.toFixed(6);x.lon=+best.longitude.toFixed(6);x.acc=Math.round(best.accuracy);
     save();el.innerHTML=locHtml(c,i,x);
+  };
+  el.textContent='Standort wird gemessen … '+left+' s';
+  const tick=setInterval(()=>{left--;if(left<=0)finish();else el.textContent='Standort wird gemessen … '+left+' s'+(best?' (aktuell ±'+Math.round(best.accuracy)+' m)':'')},1000);
+  wid=navigator.geolocation.watchPosition(p=>{
+    if(!best||p.coords.accuracy<best.accuracy)best=p.coords;
+    if(best.accuracy<=5)finish();
   },err=>{
+    if(done)return;done=true;
+    clearInterval(tick);navigator.geolocation.clearWatch(wid);
     el.textContent=err.code===1?'Zugriff verweigert. iPhone: Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites → „Beim Verwenden“.':'Standort gerade nicht verfügbar. Bitte noch einmal versuchen.';
   },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
@@ -359,8 +371,8 @@ function linkScore(a,b){
   if(sim!==null&&sim>=0.6)return sim;
   if(a.lat!=null&&b.lat!=null){
     const d=dist(a,b);
-    if(sim===null)return d<=15?0.55:0;
-    if(d<=30&&sim>=0.25)return 0.5+(30-d)/300;
+    if(sim===null)return d<=6?0.55:0;
+    if(d<=15&&sim>=0.25)return 0.5+(15-d)/150;
   }
   return 0;
 }
@@ -456,7 +468,7 @@ function renderAuswertung(){
   ${win('e')}<h2>Essen · offiziell (≥ 2 Tests)</h2>${table('e',R.e.official)}
   ${R.e.prelim.length?`<h2>Essen · vorläufig (1 Test)</h2>${table('e',R.e.prelim,true)}`:''}${excl('e')}
   <details class="acc" ${zOpen?'open':''} ontoggle="zOpen=this.open"><summary>🔗 Stände zuordnen</summary><div class="acc-body">
-    <p class="legend">Die App ordnet Bewertungen automatisch zusammen, wenn Namen ähnlich sind oder Standorte unter 30 m auseinanderliegen. Prüfe die Gruppen und korrigiere bei Bedarf.</p>
+    <p class="legend">Die App ordnet Bewertungen automatisch zusammen, wenn Namen ähnlich sind oder Standorte unter 15 m auseinanderliegen. Prüfe die Gruppen und korrigiere bei Bedarf.</p>
     ${zuordnung('g',R.g)}${zuordnung('e',R.e)}</div></details>`;
 }
 function zuordnung(c,r){
