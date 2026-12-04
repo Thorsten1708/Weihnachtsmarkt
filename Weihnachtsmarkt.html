@@ -58,6 +58,14 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
 .scale td:first-child{width:60px;font-weight:bold;color:var(--red)}
 .danger{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
 .link-danger{background:none;border:0;color:var(--red);font-size:.82rem;text-decoration:underline;font-family:inherit;padding:8px}
+.step{display:flex;gap:10px;margin-bottom:12px;font-size:.88rem;line-height:1.45}
+.step>span{flex:0 0 28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.status{font-size:.78rem;margin:-2px 0 6px;color:var(--gray)}
+.status.ok{color:var(--green);font-weight:bold}
+.warn{font-size:.76rem;color:#d4760a;margin-top:4px}
+.loc{font-size:.76rem;color:var(--gray);margin:-2px 0 4px}
+.zu{border-top:1px solid var(--line);padding:8px 0;font-size:.82rem}
+.zu select{margin-top:4px;padding:8px;font-size:14px}
 .title{background:#fff;border-left:4px solid var(--red);padding:12px;border-radius:6px;font-size:.9rem;margin-top:10px}
 </style>
 </head>
@@ -74,6 +82,17 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
   <div class="card stat" id="stat"></div>
 
   <details class="acc">
+    <summary>🧭 So funktioniert's</summary>
+    <div class="acc-body">
+      <div class="step"><span>1</span><div><b>Erfassen am Stand</b><br>Trage oben deinen Namen ein. Lege pro Stand eine Karte an, bewerte das gekaufte Produkt und tippe auf „📍 Standort speichern“. Alles bleibt automatisch auf deinem Handy.</div></div>
+      <div class="step"><span>2</span><div><b>Exportieren nach dem Markt</b><br>Tippe auf „Daten sichern &amp; teilen“ und dann auf „Export“. Schick die Datei über das Teilen-Menü an die Person, die alles zusammenführt.</div></div>
+      <div class="step"><span>3</span><div><b>Zusammenführen (eine Person)</b><br>Importiere alle Dateien. Unter „Auswertung“ ordnet die App Bewertungen über Namen und Standort den Ständen zu. Prüfe die Gruppen unter „Stände zuordnen“.</div></div>
+      <div class="step"><span>4</span><div><b>Ergebnis ablesen</b><br>Die App zeigt die Rangliste, den Goldenen Becher und die Goldene Gabel. Für Excel oder Power BI gibt es die CSV.</div></div>
+      <p class="legend"><b>Wichtig:</b> Die Gesamtrangliste sieht nur das Gerät, auf dem alle Dateien importiert wurden. Auf allen anderen Handys zeigt die Auswertung nur deine eigenen Daten. Exportiere am Ende am selben Tag, falls Safari Daten bereinigt.</p>
+    </div>
+  </details>
+
+  <details class="acc">
     <summary>📖 Spielregeln &amp; Bewertungsskala</summary>
     <div class="acc-body">
       <ol class="rules">
@@ -82,7 +101,7 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
         <li><b>Mindestens 2 Testende</b> je Stand, unabhängig voneinander.</li>
         <li><b>Vergleichbar bleiben:</b> Getränke nur in gleicher Produktklasse, Essen nur im gleichen Produkttyp.</li>
         <li><b>Fehlende Werte</b> als „n.b.“ markieren. Der Stand zählt dann nicht in der Wertung.</li>
-        <li><b>Stand-IDs</b> (G01…, E01…) vorab im Team abstimmen, damit sich die Bewertungen zusammenführen lassen.</li>
+        <li><b>Standname und Standort:</b> Name eintragen und am Stand auf „📍 Standort speichern“ tippen. So ordnet die App die Bewertungen mehrerer Testender dem richtigen Stand zu.</li>
       </ol>
       <table class="scale"><tr><th>Punkte</th><th>Bedeutung</th></tr>
         <tr><td class="n">0</td><td>Nicht akzeptabel</td></tr>
@@ -112,11 +131,12 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
 </section>
 
 <section id="s-g">
-  <div class="legend">Klassischer Glühwein, gleiche Produktklasse. Preis € ohne Pfand, Menge in ml. Qualität = Geschmack/Temperatur/Aroma · Service = Wartezeit/Freundlichkeit · Präsentation = Becher/Stand/Hygiene.</div>
+  <div class="legend">Produktklasse wählen, Preis in € ohne Pfand, Menge in ml. Qualität = Geschmack/Temperatur/Aroma · Service = Wartezeit/Freundlichkeit · Präsentation = Becher/Stand/Hygiene.</div>
   <div id="l-g"></div>
   <button class="btn" id="add-g" onclick="addEntry('g')">+ Glühweinstand hinzufügen</button>
 </section>
 
+<datalist id="typen"><option>Bratwurst</option><option>Langos</option><option>Pommes</option><option>Süßspeise</option><option>Flammkuchen</option><option>Champignons</option><option>Crêpes</option></datalist>
 <section id="s-e">
   <div class="legend">Produkttyp immer angeben (z. B. Bratwurst, Langos). Preis inkl. zwingender Bestandteile, ohne optionale Extras. Nur gleiche Produkttypen werden im Preis verglichen.</div>
   <div id="l-e"></div>
@@ -144,6 +164,9 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
 'use strict';
 const KEY='gluehwein-erfurt-2026-v1';
 const MAX=10;
+const KLASSEN=['Roter Glühwein','Weißer Glühwein','Rosé/Heidelbeer/Fruchtglühwein','Kinderpunsch','Sonstiges'];
+const G_SC=[['q','Qualität'],['s','Service'],['p','Präsentation']];
+const E_SC=[['q','Qualität'],['po','Portion'],['s','Service']];
 const QUIZ=[
  ['Kannst du „Glühweingewürzmischung“ fehlerfrei aussprechen?',['✅ Sofort',0],['🤔 Zweiter Versuch',1],['🎅 „Glühdingens“',3]],
  ['Wie viele Weihnachtsmänner siehst du?',['🎅 Einen',0],['🎅🎅 Zwei',1],['🎅🎅🎅 „Die vermehren sich!“',3]],
@@ -162,16 +185,32 @@ const TITEL=[[3,'🧊 Der nüchterne Controller','Selbst der Glühwein bekommt e
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const isN=v=>typeof v==='number';
 
+// ---------- Daten ----------
 let S=load();
-function blank(){return{meta:{erf:'',dat:'',wet:''},g:[],e:[],quiz:Array(7).fill(null),imports:[]}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.meta)return Object.assign(blank(),d)}catch(e){}return blank()}
-function updStatus(){
-  const el=document.getElementById('stat');if(!el)return;
-  const done=(c)=>calc(c,[S]).filter(r=>r.ok).length;
-  el.innerHTML=`<div><b>${S.g.length}</b><small>Getränke erfasst</small></div><div><b>${S.e.length}</b><small>Essen erfasst</small></div><div><b>${done('g')+done('e')}</b><small>vollständig bewertet</small></div>`;
+function blank(){return{dev:rid(),meta:{erf:'',dat:'',wet:''},g:[],e:[],quiz:Array(7).fill(null),imports:[],ov:{},cnt:{g:0,e:0}}}
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  const s=Object.assign(blank(),d&&d.meta?d:{});
+  s.cnt=s.cnt||{g:0,e:0};s.ov=s.ov||{};
+  ['g','e'].forEach(c=>s[c].forEach(x=>{
+    if(!x.uid)x.uid=rid();
+    const n=parseInt(String(x.id||'').slice(1))||0;if(n>s.cnt[c])s.cnt[c]=n;
+    if(c==='g'&&!x.klasse)x.klasse=KLASSEN[0];
+    if(x.lat===undefined){x.lat=null;x.lon=null;x.acc=null}
+  }));
+  s.imports.forEach(d=>{d.dev=d.dev||('legacy:'+((d.meta&&d.meta.erf)||''));['g','e'].forEach(c=>d[c].forEach(x=>{if(!x.uid)x.uid=d.dev+'-'+x.id}))});
+  return s;
 }
-function save(){updStatus();try{localStorage.setItem(KEY,JSON.stringify(S));const s=$('saved');s.textContent='● gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});s.style.color='#1a6e3e'}catch(e){const s=$('saved');s.textContent='⚠ Speichern fehlgeschlagen';s.style.color='#ec0016'}}
+function save(){
+  updStatus();
+  try{localStorage.setItem(KEY,JSON.stringify(S));const s=$('saved');s.textContent='● gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});s.style.color='#1a6e3e'}
+  catch(e){const s=$('saved');s.textContent='⚠ Speichern fehlgeschlagen';s.style.color='#ec0016'}
+}
+function ownSet(){return{dev:S.dev,erf:S.meta.erf||'Ich',g:S.g,e:S.e}}
+function allSets(){return [ownSet(),...S.imports.map(d=>({dev:d.dev,erf:(d.meta&&d.meta.erf)||'Import',g:d.g,e:d.e}))]}
 
 // ---------- Navigation ----------
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
@@ -188,99 +227,254 @@ if(!S.meta.dat){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffs
 
 // ---------- Einträge ----------
 function addEntry(c){
-  const list=S[c];if(list.length>=MAX)return;
-  const used=new Set(list.map(x=>x.id));let i=1,id;
-  do{id=(c==='g'?'G':'E')+String(i++).padStart(2,'0')}while(used.has(id));
-  list.push(c==='g'?{id,name:'',produkt:'Klassischer Glühwein',preis:'',menge:'',pfand:'',q:null,s:null,p:null,notiz:'',pm:''}
-                   :{id,name:'',typ:'',preis:'',portion:'',einheit:'g',q:null,po:null,s:null,notiz:'',pm:''});
+  if(S[c].length>=MAX)return;
+  S.cnt[c]++;
+  const id=(c==='g'?'G':'E')+String(S.cnt[c]).padStart(2,'0');
+  const b={uid:rid(),id,name:'',preis:'',notiz:'',pm:'',lat:null,lon:null,acc:null};
+  S[c].push(c==='g'?Object.assign(b,{klasse:KLASSEN[0],menge:'',pfand:'',q:null,s:null,p:null})
+                   :Object.assign(b,{typ:'',portion:'',einheit:'g',q:null,po:null,s:null}));
   save();renderList(c);
 }
 function delEntry(c,idx){if(confirm('Eintrag '+S[c][idx].id+' löschen?')){S[c].splice(idx,1);save();renderList(c)}}
+
+function missing(c,x){
+  const m=[],nb=[];
+  if(!(x.name||'').trim())m.push('Standname');
+  if(!(num(x.preis)>0))m.push('Preis');
+  if(c==='g'){if(!(num(x.menge)>0))m.push('Menge')}
+  else{if(!(x.typ||'').trim())m.push('Produkttyp');if(!(num(x.portion)>0))m.push('Portion')}
+  (c==='g'?G_SC:E_SC).forEach(([f,l])=>{if(!isN(x[f]))(x[f]==='nb'?nb:m).push(l)});
+  return{m,nb};
+}
+function statusHtml(c,x){
+  const {m,nb}=missing(c,x);
+  if(!m.length&&!nb.length)return['✔ vollständig','status ok'];
+  const p=[];if(m.length)p.push('fehlt: '+m.join(', '));if(nb.length)p.push('n.b.: '+nb.join(', ')+' (zählt nicht in der Wertung)');
+  return[p.join(' · '),'status'];
+}
+function plaus(c,x){
+  const p=num(x.preis),w=[];
+  if(c==='g'){
+    const m=num(x.menge);
+    if(m!=null&&(m<100||m>500))w.push('Menge '+m+' ml ungewöhnlich – ml und Liter verwechselt?');
+    if(p>0&&m>0){const u=p/m*100;if(u<0.8||u>5)w.push('Preis je 100 ml ('+f2(u)+' €) ungewöhnlich – bitte prüfen.')}
+  }else{
+    const po=num(x.portion);
+    if(p!=null&&(p<1||p>25))w.push('Preis '+f2(p)+' € ungewöhnlich – bitte prüfen.');
+    if(po!=null&&x.einheit==='g'&&(po<30||po>800))w.push('Portion '+po+' g ungewöhnlich.');
+    if(po!=null&&x.einheit==='Stk'&&po>10)w.push('Portion '+po+' Stk. ungewöhnlich.');
+  }
+  return w.map(t=>'⚠ '+t).join('<br>');
+}
+function updCard(c,i){
+  const x=S[c][i];if(!x)return;
+  const [t,cl]=statusHtml(c,x);
+  const st=$('st-'+c+'-'+i);if(st){st.textContent=t;st.className=cl}
+  const w=$('w-'+c+'-'+i);if(w)w.innerHTML=plaus(c,x);
+}
+function setF(c,idx,f,v){S[c][idx][f]=v;save();updCard(c,idx)}
+function setScore(c,idx,f,v){const x=S[c][idx];x[f]=(x[f]===v)?null:v;save();renderList(c)}
 function chips(c,idx,f,val){
   let h='<div class="chips">';
   for(let n=0;n<=5;n++)h+=`<button class="${val===n?'on':''}" onclick="setScore('${c}',${idx},'${f}',${n})">${n}</button>`;
-  return h+`<button class="${val===null?'on':''}" style="flex:1.6" onclick="setScore('${c}',${idx},'${f}',null)">n.b.</button></div>`;
+  return h+`<button class="${val==='nb'?'on':''}" style="flex:1.6" onclick="setScore('${c}',${idx},'${f}','nb')">n.b.</button></div>`;
 }
-function setScore(c,idx,f,v){S[c][idx][f]=v;save();renderList(c)}
-function setF(c,idx,f,v){S[c][idx][f]=v;save()}
-function inp(c,i,f,label,type,ph,val){return `<div><label>${label}</label><input ${type==='num'?'type="text" inputmode="decimal"':''} placeholder="${ph||''}" value="${esc(val)}" oninput="setF('${c}',${i},'${f}',this.value)"></div>`}
+function inp(c,i,f,label,ph,val){return `<div><label>${label}</label><input type="text" inputmode="decimal" placeholder="${ph||''}" value="${esc(val)}" oninput="setF('${c}',${i},'${f}',this.value)"></div>`}
+
+// ---------- Standort ----------
+function locHtml(c,i,x){
+  if(x.lat==null)return 'Noch kein Standort. Tippe direkt am Stand auf den Button.';
+  return `📍 gespeichert (±${x.acc} m)${x.acc>50?' – ⚠ ungenau, am Stand wiederholen':''} · <a href="#" onclick="clearLoc('${c}',${i});return false">entfernen</a>`;
+}
+function getLoc(c,i){
+  const el=$('loc-'+c+'-'+i);
+  if(!navigator.geolocation){el.textContent='Standort wird von diesem Browser nicht unterstützt.';return}
+  el.textContent='Standort wird ermittelt …';
+  navigator.geolocation.getCurrentPosition(p=>{
+    const x=S[c][i];x.lat=+p.coords.latitude.toFixed(6);x.lon=+p.coords.longitude.toFixed(6);x.acc=Math.round(p.coords.accuracy);
+    save();el.innerHTML=locHtml(c,i,x);
+  },err=>{
+    el.textContent=err.code===1?'Zugriff verweigert. iPhone: Einstellungen → Datenschutz → Ortungsdienste → Safari-Websites → „Beim Verwenden“.':'Standort gerade nicht verfügbar. Bitte noch einmal versuchen.';
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function clearLoc(c,i){const x=S[c][i];x.lat=x.lon=x.acc=null;save();$('loc-'+c+'-'+i).innerHTML=locHtml(c,i,x)}
 
 function renderList(c){
-  const el=$('l-'+c);
-  el.innerHTML=S[c].map((x,i)=>{
-    if(c==='g')return `<div class="card"><h3>${x.id}<button class="btn sec sm" onclick="delEntry('g',${i})">Löschen</button></h3>
-      <label>Standname / Standort</label><input value="${esc(x.name)}" oninput="setF('g',${i},'name',this.value)" placeholder="z. B. Domplatz, Stand 14">
-      <label>Produkt</label><input value="${esc(x.produkt)}" oninput="setF('g',${i},'produkt',this.value)">
-      <div class="row">${inp('g',i,'preis','Preis €','num','4,50',x.preis)}${inp('g',i,'menge','Menge ml','num','200',x.menge)}${inp('g',i,'pfand','Pfand €','num','3,00',x.pfand)}</div>
+  $('l-'+c).innerHTML=S[c].map((x,i)=>{
+    const [t,cl]=statusHtml(c,x);
+    const head=`<h3>${esc(x.id)}<button class="btn sec sm" onclick="delEntry('${c}',${i})">Löschen</button></h3>
+      <div id="st-${c}-${i}" class="${cl}">${t}</div>
+      <label>Standname / Standort *</label><input value="${esc(x.name)}" oninput="setF('${c}',${i},'name',this.value)" placeholder="z. B. Domplatz, Stand 14">
+      <button class="btn sec" style="margin-top:8px" onclick="getLoc('${c}',${i})">📍 Standort speichern</button>
+      <div class="loc" id="loc-${c}-${i}">${locHtml(c,i,x)}</div>`;
+    const tail=`<div class="row">${inp(c,i,'pm','‰ (nur Info, zählt nicht)','',x.pm)}</div>
+      <label>Notizen</label><textarea rows="2" oninput="setF('${c}',${i},'notiz',this.value)">${esc(x.notiz)}</textarea>`;
+    if(c==='g')return `<div class="card">${head}
+      <label>Produktklasse</label><select onchange="setF('g',${i},'klasse',this.value)">${KLASSEN.map(k=>`<option ${x.klasse===k?'selected':''}>${esc(k)}</option>`).join('')}</select>
+      <div class="row">${inp('g',i,'preis','Preis €','4,50',x.preis)}${inp('g',i,'menge','Menge ml','200',x.menge)}${inp('g',i,'pfand','Pfand €','3,00',x.pfand)}</div>
+      <div class="warn" id="w-g-${i}">${plaus('g',x)}</div>
       <label>Qualität (Geschmack, Temperatur, Aroma)</label>${chips('g',i,'q',x.q)}
       <label>Service (Wartezeit, Freundlichkeit)</label>${chips('g',i,'s',x.s)}
       <label>Präsentation (Becher, Stand, Hygiene)</label>${chips('g',i,'p',x.p)}
-      <div class="row">${inp('g',i,'pm','‰ (nur Info, zählt nicht)','num','',x.pm)}</div>
-      <label>Notizen</label><textarea rows="2" oninput="setF('g',${i},'notiz',this.value)">${esc(x.notiz)}</textarea></div>`;
-    return `<div class="card food"><h3>${x.id}<button class="btn sec sm" onclick="delEntry('e',${i})">Löschen</button></h3>
-      <label>Standname / Standort</label><input value="${esc(x.name)}" oninput="setF('e',${i},'name',this.value)">
-      <label>Produkttyp / Gericht</label><input value="${esc(x.typ)}" oninput="setF('e',${i},'typ',this.value)" placeholder="z. B. Bratwurst">
-      <div class="row">${inp('e',i,'preis','Preis €','num','4,00',x.preis)}${inp('e',i,'portion','Portion','num','150',x.portion)}
+      ${tail}</div>`;
+    return `<div class="card food">${head}
+      <label>Produkttyp / Gericht *</label><input list="typen" value="${esc(x.typ)}" oninput="setF('e',${i},'typ',this.value)" placeholder="z. B. Bratwurst">
+      <div class="row">${inp('e',i,'preis','Preis €','4,00',x.preis)}${inp('e',i,'portion','Portion','150',x.portion)}
         <div><label>Einheit</label><select onchange="setF('e',${i},'einheit',this.value)"><option value="g" ${x.einheit==='g'?'selected':''}>g</option><option value="Stk" ${x.einheit==='Stk'?'selected':''}>Stk.</option></select></div></div>
+      <div class="warn" id="w-e-${i}">${plaus('e',x)}</div>
       <label>Qualität (Geschmack, Frische, Temperatur)</label>${chips('e',i,'q',x.q)}
       <label>Portion (Menge/Sättigung)</label>${chips('e',i,'po',x.po)}
       <label>Service</label>${chips('e',i,'s',x.s)}
-      <div class="row">${inp('e',i,'pm','‰ (nur Info, zählt nicht)','num','',x.pm)}</div>
-      <label>Notizen</label><textarea rows="2" oninput="setF('e',${i},'notiz',this.value)">${esc(x.notiz)}</textarea></div>`;
+      ${tail}</div>`;
   }).join('');
   $('add-'+c).style.display=S[c].length>=MAX?'none':'block';
 }
 
+function updStatus(){
+  const el=$('stat');if(!el)return;
+  const done=c=>S[c].filter(x=>{const r=missing(c,x);return !r.m.length&&!r.nb.length}).length;
+  el.innerHTML=`<div><b>${S.g.length}</b><small>Getränke erfasst</small></div><div><b>${S.e.length}</b><small>Essen erfasst</small></div><div><b>${done('g')+done('e')}</b><small>vollständig</small></div>`;
+}
+
+// ---------- Standzuordnung ----------
+const STOP=new Set(['stand','nr','nummer','gluehwein','am','auf','der','die','das','dem','markt','weihnachtsmarkt','bei','vor','und','mit','zum','zur','an','in','von','erfurt','huette','buden','bude']);
+function toks(s){return String(s||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(t=>t&&!STOP.has(t))}
+const tokEq=(a,b)=>a===b||(Math.min(a.length,b.length)>=3&&(a.startsWith(b)||b.startsWith(a)));
+function nameSim(a,b){
+  const ta=toks(a),tb=toks(b);
+  if(!ta.length||!tb.length)return null;
+  const na=ta.filter(t=>/^\d+$/.test(t)),nb=tb.filter(t=>/^\d+$/.test(t));
+  if(na.length&&nb.length&&!na.some(t=>nb.includes(t)))return -1;
+  const inter=ta.filter(t=>tb.some(u=>tokEq(t,u))).length;
+  return inter/(ta.length+tb.length-inter);
+}
+function dist(a,b){
+  const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;
+  const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function linkScore(a,b){
+  const sim=nameSim(a.name,b.name);
+  if(sim===-1)return 0;
+  if(sim!==null&&sim>=0.6)return sim;
+  if(a.lat!=null&&b.lat!=null){
+    const d=dist(a,b);
+    if(sim===null)return d<=15?0.55:0;
+    if(d<=30&&sim>=0.25)return 0.5+(30-d)/300;
+  }
+  return 0;
+}
+function cluster(c,sets){
+  const ents=[];
+  sets.forEach(ds=>(ds[c]||[]).forEach(x=>ents.push({uid:x.uid,dev:ds.dev,erf:ds.erf,x})));
+  const par={},devs={};
+  ents.forEach(e=>{par[e.uid]=e.uid;devs[e.uid]=new Set([e.dev])});
+  const find=u=>{while(par[u]!==u){par[u]=par[par[u]];u=par[u]}return u};
+  const union=(a,b,force)=>{
+    a=find(a);b=find(b);if(a===b)return;
+    if(!force&&[...devs[a]].some(d=>devs[b].has(d)))return;
+    par[b]=a;devs[b].forEach(d=>devs[a].add(d));
+  };
+  const has=new Set(ents.map(e=>e.uid));
+  ents.forEach(e=>{const o=S.ov[e.uid];if(o&&o!=='self'&&has.has(o))union(o,e.uid,true)});
+  const pairs=[];
+  for(let i=0;i<ents.length;i++)for(let j=i+1;j<ents.length;j++){
+    const a=ents[i],b=ents[j];
+    if(a.dev===b.dev||S.ov[a.uid]==='self'||S.ov[b.uid]==='self')continue;
+    const s=linkScore(a.x,b.x);if(s>0)pairs.push([s,a.uid,b.uid]);
+  }
+  pairs.sort((p,q)=>q[0]-p[0]).forEach(p=>union(p[1],p[2],false));
+  const cid={};ents.forEach(e=>cid[e.uid]=find(e.uid));
+  return{ents,cid};
+}
+function commonName(rows){
+  const cnt={};rows.forEach(r=>{if(r.name)cnt[r.name]=(cnt[r.name]||0)+1});
+  return Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]?.[0]||'(ohne Name)';
+}
+
 // ---------- Berechnung ----------
-// Liefert je Einzelbewertung: {id,name,tester,total,q,unit,typ,ok}
 function calc(c,sets){
-  const rows=[];
-  sets.forEach(ds=>(ds[c]||[]).forEach(x=>{
-    const preis=num(x.preis),q=x.q;
-    let unit=null,gruppe='';
-    if(c==='g'){const m=num(x.menge);if(preis!=null&&m>0)unit=preis/m*100;gruppe='g';}
-    else{const p=num(x.portion);const typ=(x.typ||'').trim().toLowerCase();
-      if(preis!=null&&p>0&&typ){unit=x.einheit==='g'?preis/p*100:preis/p;gruppe=typ+'|'+x.einheit}}
-    rows.push({id:x.id,name:x.name,typ:x.typ,produkt:x.produkt,tester:ds.erf,x,unit,gruppe,q});
-  }));
-  const min={};
-  rows.forEach(r=>{if(r.unit!=null&&r.unit>0&&(min[r.gruppe]==null||r.unit<min[r.gruppe]))min[r.gruppe]=r.unit});
+  const {ents,cid}=cluster(c,sets);
+  const rows=ents.map(e=>{
+    const x=e.x,preis=num(x.preis);let unit=null,gruppe='',klasse='';
+    if(c==='g'){const m=num(x.menge);if(preis>0&&m>0)unit=preis/m*100;klasse=x.klasse||KLASSEN[0];gruppe='g|'+klasse}
+    else{const p=num(x.portion),typ=(x.typ||'').trim().toLowerCase();
+      if(preis>0&&p>0&&typ)unit=x.einheit==='g'?preis/p*100:preis/p;
+      klasse=(x.typ||'').trim();gruppe='e|'+typ+'|'+x.einheit}
+    return{uid:e.uid,cid:cid[e.uid],dev:e.dev,tester:e.erf,x,unit,gruppe,klasse,name:(x.name||'').trim()};
+  });
+  const grp={};
+  rows.forEach(r=>{if(r.unit>0){const g=grp[r.gruppe]=grp[r.gruppe]||{min:Infinity,cids:new Set()};g.min=Math.min(g.min,r.unit);g.cids.add(r.cid)}});
   rows.forEach(r=>{
-    r.pscore=r.unit>0?Math.min(5,5*min[r.gruppe]/r.unit):null;
-    const x=r.x;
+    const x=r.x,g=grp[r.gruppe];
+    r.gsize=g?g.cids.size:0;
+    r.pscore=(r.unit>0&&g&&g.cids.size>=2)?Math.min(5,5*g.min/r.unit):null;
     const v=c==='g'?[x.q,r.pscore,x.s,x.p]:[x.q,r.pscore,x.po,x.s];
-    r.ok=v.every(a=>a!=null);
+    r.ok=!!r.name&&v.every(isN);
     if(r.ok){const w=c==='g'?[.4,.3,.15,.15]:[.4,.25,.2,.15];r.total=20*v.reduce((s,a,i)=>s+a*w[i],0)}
+    else r.reason=!r.name?'Standname fehlt':v.some((a,i)=>i!==1&&!isN(a))?'Bewertung unvollständig oder n.b.':!(r.unit>0)?'Preis oder Menge/Portion fehlt':'Preis nicht vergleichbar (einziger Stand in dieser Gruppe)';
   });
   return rows;
 }
 function rank(c,sets){
-  const rows=calc(c,sets).filter(r=>r.ok),by={};
-  rows.forEach(r=>(by[r.id]=by[r.id]||[]).push(r));
-  const out=Object.entries(by).map(([id,a])=>{
-    const avg=f=>a.reduce((s,r)=>s+f(r),0)/a.length;
-    return{id,name:(a.find(r=>r.name)||{}).name||'',prod:(a.find(r=>r.typ||r.produkt)||{}).typ||(a[0].produkt||''),
-      n:a.length,total:avg(r=>r.total),q:avg(r=>r.q),p:avg(r=>r.pscore),unit:avg(r=>r.unit)};
+  const rows=calc(c,sets),by={};
+  rows.forEach(r=>(by[r.cid]=by[r.cid]||[]).push(r));
+  const list=Object.entries(by).map(([cid,a])=>{
+    const ok=a.filter(r=>r.ok);
+    const base={cid,name:commonName(a),all:a,testers:[...new Set(a.map(r=>r.tester))],n:ok.length};
+    if(!ok.length)return Object.assign(base,{reason:(a.find(r=>r.reason)||{}).reason||'unvollständig'});
+    const avg=f=>ok.reduce((s,r)=>s+f(r),0)/ok.length;
+    return Object.assign(base,{total:avg(r=>r.total),q:avg(r=>r.q),unit:avg(r=>r.unit),klasse:ok[0].klasse,gsize:ok[0].gsize});
   });
-  out.sort((a,b)=>b.total-a.total||b.q-a.q||a.unit-b.unit);
-  return out;
+  const cmp=(a,b)=>b.total-a.total||b.q-a.q||a.unit-b.unit;
+  return{official:list.filter(s=>s.total!=null&&s.n>=2).sort(cmp),prelim:list.filter(s=>s.total!=null&&s.n<2).sort(cmp),excl:list.filter(s=>s.total==null),all:list};
 }
-function allSets(){return [Object.assign({},S,{erf:S.meta.erf||'Ich'}),...S.imports.map(d=>({g:d.g,e:d.e,erf:d.meta?.erf||'Import'}))]}
+
 const f1=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1});
 const f2=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2,minimumFractionDigits:2});
 
-function table(c,r){
-  if(!r.length)return '<p class="legend">Noch keine vollständigen Bewertungen. Alle Scores sowie Preis und Menge/Portion müssen erfasst sein.</p>';
-  return `<table><tr><th>#</th><th>ID / Stand</th><th>Ø Pkt</th><th>Tests</th><th>Ø Qual.</th><th>${c==='g'?'€/100ml':'€/Einheit'}</th></tr>`+
-   r.map((x,i)=>`<tr class="${i===0?'win':''}"><td>${i+1}</td><td>${x.id}<br><small>${esc(x.name)}${c==='e'&&x.prod?' · '+esc(x.prod):''}</small></td><td class="n">${f1(x.total)}</td><td class="n">${x.n}${x.n<2?' ⚠':''}</td><td class="n">${f1(x.q)}</td><td class="n">${f2(x.unit)}</td></tr>`).join('')+'</table>';
+function table(c,r,prelim){
+  if(!r.length)return '<p class="legend">Keine Einträge.</p>';
+  return `<table><tr><th>#</th><th>Stand</th><th>Ø Pkt</th><th>Tests</th><th>Ø Qual.</th><th>${c==='g'?'€/100ml':'€/Einh.'}</th></tr>`+
+   r.map((x,i)=>`<tr class="${i===0&&!prelim?'win':''}"><td>${i+1}</td><td>${esc(x.name)}<br><small>${esc(x.klasse)}</small></td><td class="n">${f1(x.total)}</td><td class="n">${x.n}</td><td class="n">${f1(x.q)}</td><td class="n">${f2(x.unit)}</td></tr>`).join('')+'</table>';
 }
+let zOpen=false;
 function renderAuswertung(){
-  const sets=allSets(),g=rank('g',sets),e=rank('e',sets);
-  const win=(r,l,ic)=>r.length?`<div class="card ${l==='e'?'food':''}"><h3>${ic} ${l==='g'?'Goldener Becher':'Goldene Gabel'}</h3><b>${r[0].id} ${esc(r[0].name)}</b><br>${f1(r[0].total)} / 100 Punkte · ${r[0].n} Test(s)${r[0].n<2?'<br><small>⚠ Mindestziel 2 Testende noch nicht erreicht</small>':''}</div>`:'';
-  $('auswertung').innerHTML=`<div class="hint">Gesamtpunktzahl = 20 × gewichtete Scores. Getränke: 40 % Qualität, 30 % Preis, 15 % Service, 15 % Präsentation. Essen: 40 % Qualität, 25 % Preis, 20 % Portion, 15 % Service. Preis-Score = 5 × günstigster Einheitspreis ÷ eigener Einheitspreis (nur gleiche Produktklasse). Promille zählen nicht. Datenbasis: ${sets.length} Datensatz/Datensätze (${S.imports.length} importiert).</div>
-  ${win(g,'g','🥇')}<h2>Getränke</h2>${table('g',g)}${win(e,'e','🥇')}<h2>Essen</h2>${table('e',e)}
-  <p class="legend">Gleiche Punktzahl: höhere mittlere Qualität, danach niedrigerer Preis. Nicht vergleichbare Essensportionen/Produkttypen bilden je eine eigene Preisgruppe (Produkttyp + Einheit); bei nur einem Stand in der Gruppe ist der Preis-Score 5 – Vergleichbarkeit vorab im Team prüfen.</p>`;
+  const sets=allSets(),R={g:rank('g',sets),e:rank('e',sets)};
+  const devs=sets.length;
+  const win=c=>{
+    const r=R[c],t=c==='g'?'🥇 Goldener Becher':'🥇 Goldene Gabel',cls=c==='e'?'food':'';
+    if(r.official[0]){const s=r.official[0];
+      return `<div class="card ${cls}"><h3>${t}</h3><b>${esc(s.name)}</b><br>${f1(s.total)} / 100 Punkte · ${s.n} Tests<br><small>Vergleichsbasis: ${esc(s.klasse)}, ${c==='g'?'€/100 ml':'€ je Einheit'}, ${s.gsize} Stände im Preisvergleich</small></div>`}
+    if(r.prelim[0])return `<div class="card ${cls}"><h3>${t}</h3><small>Noch kein Sieger: Für eine offizielle Wertung sind mindestens 2 Tests je Stand nötig. Vorläufig vorn: <b>${esc(r.prelim[0].name)}</b> (${f1(r.prelim[0].total)} Punkte, 1 Test).</small></div>`;
+    return `<div class="card ${cls}"><h3>${t}</h3><small>Noch keine vollständige Wertung.</small></div>`;
+  };
+  const excl=c=>R[c].excl.length?`<details class="acc"><summary>Nicht in der Wertung (${R[c].excl.length})</summary><div class="acc-body">${R[c].excl.map(s=>`<div class="zu"><b>${esc(s.name)}</b><br><small>${esc(s.reason)}</small></div>`).join('')}</div></details>`:'';
+  $('auswertung').innerHTML=`<div class="hint">Datenbasis: ${devs} Datensatz/Datensätze (${S.imports.length} importiert). Gesamtpunktzahl = 20 × gewichtete Scores. Getränke: 40 % Qualität, 30 % Preis, 15 % Service, 15 % Präsentation. Essen: 40 % Qualität, 25 % Preis, 20 % Portion, 15 % Service. Preis-Score = 5 × günstigster Einheitspreis ÷ eigener Einheitspreis, nur innerhalb derselben Produktklasse und nur, wenn mindestens 2 Stände vergleichbar sind. Promille zählen nicht.</div>
+  ${win('g')}<h2>Getränke · offiziell (≥ 2 Tests)</h2>${table('g',R.g.official)}
+  ${R.g.prelim.length?`<h2>Getränke · vorläufig (1 Test)</h2>${table('g',R.g.prelim,true)}`:''}${excl('g')}
+  ${win('e')}<h2>Essen · offiziell (≥ 2 Tests)</h2>${table('e',R.e.official)}
+  ${R.e.prelim.length?`<h2>Essen · vorläufig (1 Test)</h2>${table('e',R.e.prelim,true)}`:''}${excl('e')}
+  <details class="acc" ${zOpen?'open':''} ontoggle="zOpen=this.open"><summary>🔗 Stände zuordnen</summary><div class="acc-body">
+    <p class="legend">Die App ordnet Bewertungen automatisch zusammen, wenn Namen ähnlich sind oder Standorte unter 30 m auseinanderliegen. Prüfe die Gruppen und korrigiere bei Bedarf.</p>
+    ${zuordnung('g',R.g)}${zuordnung('e',R.e)}</div></details>`;
 }
+function zuordnung(c,r){
+  const cl=r.all;if(!cl.length)return '';
+  let h=`<h3 style="font-size:.9rem;margin:12px 0 4px">${c==='g'?'🍷 Getränke':'🌭 Essen'}</h3>`;
+  cl.forEach(s=>{
+    h+=`<div class="zu"><b>${esc(s.name)}</b> <small>(${s.all.length} Bewertung${s.all.length>1?'en':''})</small>`;
+    s.all.forEach(row=>{
+      const cur=S.ov[row.uid]||'';
+      const opts=cl.filter(o=>o.cid!==s.cid).map(o=>`<option value="${esc(o.cid)}" ${cur===o.cid?'selected':''}>Zu: ${esc(o.name)} (${esc(o.testers.join(', '))})</option>`).join('');
+      h+=`<div><small>${esc(row.tester)}: „${esc(row.name||'ohne Name')}“${row.x.lat!=null?' 📍':''}</small>
+        <select onchange="setOv('${row.uid}',this.value)"><option value="">Automatisch</option><option value="self" ${cur==='self'?'selected':''}>Eigener Stand</option>${opts}</select></div>`;
+    });
+    h+='</div>';
+  });
+  return h;
+}
+function setOv(uid,v){if(v==='')delete S.ov[uid];else S.ov[uid]=v;save();renderAuswertung()}
 
 // ---------- Quiz ----------
 function renderQuiz(){
@@ -298,15 +492,26 @@ function download(name,text,type){
     const file=new File([text],name,{type});
     if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
   }catch(e){}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function exportJson(){download('gluehwein_'+(S.meta.erf||'tester').replace(/\W+/g,'_')+'.json',JSON.stringify({meta:S.meta,g:S.g,e:S.e,quiz:S.quiz}),'application/json')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function exportJson(){download('gluehwein_'+(S.meta.erf||'tester').replace(/\W+/g,'_')+'.json',JSON.stringify({v:2,dev:S.dev,meta:S.meta,g:S.g,e:S.e,quiz:S.quiz}),'application/json')}
 function importJson(inp){
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.meta||!Array.isArray(d.g)||!Array.isArray(d.e))throw 0;
-    const idx=S.imports.findIndex(x=>x.meta.erf&&x.meta.erf===d.meta.erf);
-    if(idx>=0)S.imports[idx]=d;else S.imports.push(d);
-    save();renderImports();alert('Import: '+(d.meta.erf||'unbekannt'))}catch(e){alert('Datei ungültig.')}inp.value=''};
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      if(!d.meta||!Array.isArray(d.g)||!Array.isArray(d.e))throw 0;
+      d.dev=d.dev||('legacy:'+(d.meta.erf||''));
+      if(d.dev===S.dev){alert('Das sind deine eigenen Daten. Ein Import ist nicht nötig.');inp.value='';return}
+      ['g','e'].forEach(c=>d[c].forEach(x=>{if(!x.uid)x.uid=d.dev+'-'+x.id}));
+      const idx=S.imports.findIndex(x=>x.dev===d.dev);
+      const neu={dev:d.dev,meta:d.meta,g:d.g,e:d.e};
+      if(idx>=0)S.imports[idx]=neu;else S.imports.push(neu);
+      save();renderImports();alert((idx>=0?'Aktualisiert: ':'Importiert: ')+(d.meta.erf||'unbekannt'));
+    }catch(e){alert('Datei ungültig.')}
+    inp.value='';
+  };
   r.readAsText(f);
 }
 function renderImports(){
@@ -315,20 +520,23 @@ function renderImports(){
 function delImp(i){S.imports.splice(i,1);save();renderImports()}
 function exportCsv(){
   const sets=allSets(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  let out='Kategorie;Erfasser;ID;Stand;Produkt;Preis;Menge/Portion;Einheit;Pfand;Qualitaet;Service;Praesentation/Portion;Promille;Preis-Score;Gesamt;Notiz\n';
-  ['g','e'].forEach(c=>calc(c,sets).forEach(r=>{const x=r.x;
-    out+=[c==='g'?'Getraenke':'Essen',r.tester,x.id,x.name,c==='g'?x.produkt:x.typ,x.preis,c==='g'?x.menge:x.portion,c==='g'?'ml':x.einheit,x.pfand||'',x.q??'n.b.',x.s??'n.b.',(c==='g'?x.p:x.po)??'n.b.',x.pm||'',r.pscore!=null?f2(r.pscore):'',r.ok?f1(r.total):'n.b.',x.notiz].map(q).join(';')+'\n'}));
-  download('gluehwein_auswertung.csv','\ufeff'+out,'text/csv');
+  const sc=v=>isN(v)?v:(v==='nb'?'n.b.':'');
+  let out='Kategorie;Erfasser;Stand-Gruppe;Label;Standname;Klasse/Typ;Preis;Menge/Portion;Einheit;Pfand;Qualitaet;Service;Praesentation/Portion;Promille;Preis-Score;Gesamt;Lat;Lon;Notiz\n';
+  ['g','e'].forEach(c=>{
+    const rows=calc(c,sets),by={};rows.forEach(r=>(by[r.cid]=by[r.cid]||[]).push(r));
+    rows.forEach(r=>{const x=r.x;
+      out+=[c==='g'?'Getraenke':'Essen',r.tester,commonName(by[r.cid]),x.id,x.name,r.klasse,x.preis,c==='g'?x.menge:x.portion,c==='g'?'ml':x.einheit,x.pfand||'',sc(x.q),sc(x.s),sc(c==='g'?x.p:x.po),x.pm||'',r.pscore!=null?f2(r.pscore):'',r.ok?f1(r.total):'',x.lat??'',x.lon??'',x.notiz].map(q).join(';')+'\n'});
+  });
+  const nm=(S.meta.erf||'tester').replace(/[^\wäöüÄÖÜß-]+/g,'_');
+  download('gluehwein_auswertung_'+nm+(S.imports.length?'_inkl_Importe':'')+'.csv','\ufeff'+out,'text/csv');
 }
 function resetAll(){if(confirm('Wirklich ALLE Daten auf diesem Handy löschen? Vorher exportieren!')&&confirm('Endgültig löschen?')){localStorage.removeItem(KEY);location.reload()}}
 
 // ---------- Start ----------
+if(!S.g.length&&!S.e.length){addEntry('g');addEntry('e')}
 renderList('g');renderList('e');renderQuiz();renderImports();updStatus();
-if(!S.g.length)addEntry('g');
-if(!S.e.length)addEntry('e');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 window.addEventListener('unhandledrejection',e=>e.preventDefault());
-// Speicher-Selbsttest: Warnbanner, falls der Browser Speichern blockiert
 (function(){
   let ok=false;
   try{localStorage.setItem('__t','1');ok=localStorage.getItem('__t')==='1';localStorage.removeItem('__t')}catch(e){}
