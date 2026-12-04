@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ec0016">
+<title>Mission Glühwein – Erfurt 2026</title>
+<style>
+:root{--red:#ec0016;--dark:#090F1B;--gray:#6B7282;--bg:#F4F4F6;--line:#E0E1E4;--green:#1a6e3e}
+*{box-sizing:border-box}
+body{margin:0;font-family:'DB Neo Office','DB Sans',Arial,sans-serif;background:var(--bg);color:var(--dark);padding-bottom:80px}
+header{background:#fff;border-bottom:5px solid var(--red);padding:12px 14px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:1.05rem}
+header small{color:var(--gray)}
+#saved{float:right;font-size:.75rem;color:var(--green)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 2px;font-size:.72rem;color:var(--gray);font-family:inherit}
+nav button span{display:block;font-size:1.25rem}
+nav button.on{color:var(--red);font-weight:bold}
+main{padding:12px;max-width:720px;margin:auto}
+section{display:none}section.on{display:block}
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:12px;border-left:4px solid var(--red)}
+.card.food{border-left-color:var(--green)}
+.card h3{margin:0 0 8px;font-size:.95rem;display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:.75rem;color:var(--gray);margin:8px 0 2px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:16px;font-family:inherit;background:#fff}
+.row{display:flex;gap:8px}.row>div{flex:1;min-width:0}
+.chips{display:flex;gap:4px}
+.chips button{flex:1;padding:10px 0;border:1px solid #ccc;background:#fff;border-radius:6px;font-size:1rem;font-family:inherit}
+.chips button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:12px 14px;font-size:.95rem;font-family:inherit;width:100%;margin-bottom:8px}
+.btn.sec{background:#fff;color:var(--dark);border:1px solid #bbb}
+.btn.sm{width:auto;padding:6px 10px;margin:0;font-size:.8rem}
+.hint{background:#fff;border-left:4px solid #d4760a;padding:10px;font-size:.8rem;margin-bottom:12px;border-radius:4px}
+.legend{font-size:.72rem;color:var(--gray);margin:2px 0 8px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:.82rem;margin-bottom:12px}
+th{background:var(--dark);color:#fff;text-align:left;padding:6px}
+td{padding:6px;border-bottom:1px solid var(--line)}td.n{text-align:right}
+tr.win td{background:#fff3cd;font-weight:bold}
+h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
+.q{background:#fff;border-radius:8px;padding:10px;margin-bottom:10px}
+.q p{margin:0 0 8px;font-size:.9rem;font-weight:bold}
+.q .chips button{font-size:.75rem;padding:8px 2px}
+.title{background:#fff;border-left:4px solid var(--red);padding:12px;border-radius:6px;font-size:.9rem;margin-top:10px}
+</style>
+</head>
+<body>
+<header><span id="saved">● gespeichert</span><h1>🍷 Mission Glühwein</h1><small>Erfurter Weihnachtsmarkt 2026 · SIAM Benchmark</small></header>
+<main>
+
+<section id="s-kopf" class="on">
+  <div class="card"><h3>Erfassung</h3>
+    <label>Erfasser/in</label><input id="m-erf" placeholder="Name">
+    <div class="row"><div><label>Datum/Uhrzeit</label><input id="m-dat" type="datetime-local"></div></div>
+    <label>Wetter / Andrang</label><input id="m-wet" placeholder="z. B. 2 °C, viel los">
+  </div>
+  <div class="hint"><b>Spielregeln:</b> Pro Stand genau ein gekauftes Produkt. Preis ohne Pfand, Pfand separat. Mind. 2 unabhängige Jurymitglieder je Stand. Skala: 0 nicht akzeptabel · 1 schwach · 2 unterdurchschnittlich · 3 solide · 4 gut · 5 hervorragend. Fehlende Werte = n. b. (Stand zählt dann nicht in der Wertung). Stand-IDs (G01…, E01…) vorab im Team abstimmen, damit sich die Bewertungen zusammenführen lassen.</div>
+  <div class="card"><h3>Daten sichern &amp; teilen</h3>
+    <p class="legend">Die Daten liegen dauerhaft in diesem Browser auf dem Handy. Zum Zusammenführen: Export als Datei und beim Teamkollegen/bei dir importieren.</p>
+    <button class="btn" onclick="exportJson()">⬇ Meine Daten exportieren (JSON)</button>
+    <button class="btn sec" onclick="document.getElementById('imp').click()">⬆ Daten eines anderen Testers importieren</button>
+    <input type="file" id="imp" accept=".json,application/json" hidden onchange="importJson(this)">
+    <button class="btn sec" onclick="exportCsv()">⬇ Auswertung als CSV</button>
+    <div id="imp-list"></div>
+    <button class="btn sec" onclick="resetAll()" style="color:var(--red)">🗑 Alle meine Daten löschen</button>
+  </div>
+</section>
+
+<section id="s-g">
+  <div class="legend">Klassischer Glühwein, gleiche Produktklasse. Preis € ohne Pfand, Menge in ml. Qualität = Geschmack/Temperatur/Aroma · Service = Wartezeit/Freundlichkeit · Präsentation = Becher/Stand/Hygiene.</div>
+  <div id="l-g"></div>
+  <button class="btn" id="add-g" onclick="addEntry('g')">+ Glühweinstand hinzufügen</button>
+</section>
+
+<section id="s-e">
+  <div class="legend">Produkttyp immer angeben (z. B. Bratwurst, Langos). Preis inkl. zwingender Bestandteile, ohne optionale Extras. Nur gleiche Produkttypen werden im Preis verglichen.</div>
+  <div id="l-e"></div>
+  <button class="btn" id="add-e" onclick="addEntry('e')">+ Essensstand hinzufügen</button>
+</section>
+
+<section id="s-a"><div id="auswertung"></div></section>
+
+<section id="s-q">
+  <div class="title"><b>Sonderpreis „Klarster Kopf“</b><br>„Bin ich noch auf dem Weihnachtsmarkt oder schon Teil der Weihnachtsdekoration?“ Pro Antwort 0–3 Glühwein-Gaudi-Punkte.</div>
+  <div id="quiz" style="margin-top:10px"></div>
+  <div id="quiz-res"></div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-t="kopf" class="on"><span>📋</span>Start</button>
+  <button data-t="g"><span>🍷</span>Getränke</button>
+  <button data-t="e"><span>🌭</span>Essen</button>
+  <button data-t="a"><span>🏆</span>Auswertung</button>
+  <button data-t="q"><span>🎅</span>Klarer Kopf</button>
+</nav>
+
+<script>
+'use strict';
+const KEY='gluehwein-erfurt-2026-v1';
+const MAX=10;
+const QUIZ=[
+ ['Kannst du „Glühweingewürzmischung“ fehlerfrei aussprechen?',['✅ Sofort',0],['🤔 Zweiter Versuch',1],['🎅 „Glühdingens“',3]],
+ ['Wie viele Weihnachtsmänner siehst du?',['🎅 Einen',0],['🎅🎅 Zwei',1],['🎅🎅🎅 „Die vermehren sich!“',3]],
+ ['Was kostet der Glühwein?',['💶 Preis bekannt',0],['🤷 Ungefähr',1],['💸 „Egal, ich hab noch Pfand!“',3]],
+ ['Kannst du den Erfurter Dom erkennen?',['⛪ Sofort',0],['🧐 Nach Überlegen',1],['🏰 „Ist das Hogwarts?“',3]],
+ ['Wie bewertest du die Bratwurst?',['🌭 Sachlich',0],['😋 Begeistert',1],['❤ „Ich liebe diese Wurst!“',3]],
+ ['Wie viele Glühweinstände möchtest du noch testen?',['📝 Keine weiteren',0],['🍷 Vielleicht einen',1],['🚀 „Wir haben doch erst angefangen!“',3]],
+ ['Was hältst du von der Benchmark-Dokumentation?',['📊 Sinnvoll',0],['😄 Unterhaltsam',1],['🤓 „Ich erstelle eine Power-BI-Auswertung!“',3]]
+];
+const TITEL=[[3,'🧊 Der nüchterne Controller','Selbst der Glühwein bekommt eine Kostenstellenzuordnung.'],
+ [7,'🍷 Der entspannte Weihnachtsmarkt-Analyst','Die Stimmung steigt, die Excel-Tabelle bleibt geöffnet.'],
+ [12,'🎄 Der Zimtstangen-Philosoph','Grundsatzdiskussionen über das optimale Verhältnis von Zucker und Rotwein.'],
+ [17,'🎅 Der Weihnachtsmarkt-Visionär','Du planst bereits die konzernweite Glühweinstrategie 2027.'],
+ [21,'🚀 Der Glühwein-Transformationsmanager','Du möchtest den Weihnachtsmarkt agil reorganisieren.']];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+
+let S=load();
+function blank(){return{meta:{erf:'',dat:'',wet:''},g:[],e:[],quiz:Array(7).fill(null),imports:[]}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.meta)return Object.assign(blank(),d)}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));const s=$('saved');s.textContent='● gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});s.style.color='#1a6e3e'}catch(e){const s=$('saved');s.textContent='⚠ Speichern fehlgeschlagen';s.style.color='#ec0016'}}
+
+// ---------- Navigation ----------
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='a')renderAuswertung();
+  window.scrollTo(0,0);
+}
+
+// ---------- Kopfdaten ----------
+['erf','dat','wet'].forEach(k=>{const el=$('m-'+k);el.value=S.meta[k]||'';el.oninput=()=>{S.meta[k]=el.value;save()}});
+if(!S.meta.dat){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());S.meta.dat=d.toISOString().slice(0,16);$('m-dat').value=S.meta.dat;save()}
+
+// ---------- Einträge ----------
+function addEntry(c){
+  const list=S[c];if(list.length>=MAX)return;
+  const used=new Set(list.map(x=>x.id));let i=1,id;
+  do{id=(c==='g'?'G':'E')+String(i++).padStart(2,'0')}while(used.has(id));
+  list.push(c==='g'?{id,name:'',produkt:'Klassischer Glühwein',preis:'',menge:'',pfand:'',q:null,s:null,p:null,notiz:'',pm:''}
+                   :{id,name:'',typ:'',preis:'',portion:'',einheit:'g',q:null,po:null,s:null,notiz:'',pm:''});
+  save();renderList(c);
+}
+function delEntry(c,idx){if(confirm('Eintrag '+S[c][idx].id+' löschen?')){S[c].splice(idx,1);save();renderList(c)}}
+function chips(c,idx,f,val){
+  let h='<div class="chips">';
+  for(let n=0;n<=5;n++)h+=`<button class="${val===n?'on':''}" onclick="setScore('${c}',${idx},'${f}',${n})">${n}</button>`;
+  return h+`<button class="${val===null?'on':''}" style="flex:1.6" onclick="setScore('${c}',${idx},'${f}',null)">n.b.</button></div>`;
+}
+function setScore(c,idx,f,v){S[c][idx][f]=v;save();renderList(c)}
+function setF(c,idx,f,v){S[c][idx][f]=v;save()}
+function inp(c,i,f,label,type,ph,val){return `<div><label>${label}</label><input ${type==='num'?'type="text" inputmode="decimal"':''} placeholder="${ph||''}" value="${esc(val)}" oninput="setF('${c}',${i},'${f}',this.value)"></div>`}
+
+function renderList(c){
+  const el=$('l-'+c);
+  el.innerHTML=S[c].map((x,i)=>{
+    if(c==='g')return `<div class="card"><h3>${x.id}<button class="btn sec sm" onclick="delEntry('g',${i})">Löschen</button></h3>
+      <label>Standname / Standort</label><input value="${esc(x.name)}" oninput="setF('g',${i},'name',this.value)" placeholder="z. B. Domplatz, Stand 14">
+      <label>Produkt</label><input value="${esc(x.produkt)}" oninput="setF('g',${i},'produkt',this.value)">
+      <div class="row">${inp('g',i,'preis','Preis €','num','4,50',x.preis)}${inp('g',i,'menge','Menge ml','num','200',x.menge)}${inp('g',i,'pfand','Pfand €','num','3,00',x.pfand)}</div>
+      <label>Qualität (Geschmack, Temperatur, Aroma)</label>${chips('g',i,'q',x.q)}
+      <label>Service (Wartezeit, Freundlichkeit)</label>${chips('g',i,'s',x.s)}
+      <label>Präsentation (Becher, Stand, Hygiene)</label>${chips('g',i,'p',x.p)}
+      <div class="row">${inp('g',i,'pm','‰ (nur Info, zählt nicht)','num','',x.pm)}</div>
+      <label>Notizen</label><textarea rows="2" oninput="setF('g',${i},'notiz',this.value)">${esc(x.notiz)}</textarea></div>`;
+    return `<div class="card food"><h3>${x.id}<button class="btn sec sm" onclick="delEntry('e',${i})">Löschen</button></h3>
+      <label>Standname / Standort</label><input value="${esc(x.name)}" oninput="setF('e',${i},'name',this.value)">
+      <label>Produkttyp / Gericht</label><input value="${esc(x.typ)}" oninput="setF('e',${i},'typ',this.value)" placeholder="z. B. Bratwurst">
+      <div class="row">${inp('e',i,'preis','Preis €','num','4,00',x.preis)}${inp('e',i,'portion','Portion','num','150',x.portion)}
+        <div><label>Einheit</label><select onchange="setF('e',${i},'einheit',this.value)"><option value="g" ${x.einheit==='g'?'selected':''}>g</option><option value="Stk" ${x.einheit==='Stk'?'selected':''}>Stk.</option></select></div></div>
+      <label>Qualität (Geschmack, Frische, Temperatur)</label>${chips('e',i,'q',x.q)}
+      <label>Portion (Menge/Sättigung)</label>${chips('e',i,'po',x.po)}
+      <label>Service</label>${chips('e',i,'s',x.s)}
+      <div class="row">${inp('e',i,'pm','‰ (nur Info, zählt nicht)','num','',x.pm)}</div>
+      <label>Notizen</label><textarea rows="2" oninput="setF('e',${i},'notiz',this.value)">${esc(x.notiz)}</textarea></div>`;
+  }).join('');
+  $('add-'+c).style.display=S[c].length>=MAX?'none':'block';
+}
+
+// ---------- Berechnung ----------
+// Liefert je Einzelbewertung: {id,name,tester,total,q,unit,typ,ok}
+function calc(c,sets){
+  const rows=[];
+  sets.forEach(ds=>(ds[c]||[]).forEach(x=>{
+    const preis=num(x.preis),q=x.q;
+    let unit=null,gruppe='';
+    if(c==='g'){const m=num(x.menge);if(preis!=null&&m>0)unit=preis/m*100;gruppe='g';}
+    else{const p=num(x.portion);const typ=(x.typ||'').trim().toLowerCase();
+      if(preis!=null&&p>0&&typ){unit=x.einheit==='g'?preis/p*100:preis/p;gruppe=typ+'|'+x.einheit}}
+    rows.push({id:x.id,name:x.name,typ:x.typ,produkt:x.produkt,tester:ds.erf,x,unit,gruppe,q});
+  }));
+  const min={};
+  rows.forEach(r=>{if(r.unit!=null&&r.unit>0&&(min[r.gruppe]==null||r.unit<min[r.gruppe]))min[r.gruppe]=r.unit});
+  rows.forEach(r=>{
+    r.pscore=r.unit>0?Math.min(5,5*min[r.gruppe]/r.unit):null;
+    const x=r.x;
+    const v=c==='g'?[x.q,r.pscore,x.s,x.p]:[x.q,r.pscore,x.po,x.s];
+    r.ok=v.every(a=>a!=null);
+    if(r.ok){const w=c==='g'?[.4,.3,.15,.15]:[.4,.25,.2,.15];r.total=20*v.reduce((s,a,i)=>s+a*w[i],0)}
+  });
+  return rows;
+}
+function rank(c,sets){
+  const rows=calc(c,sets).filter(r=>r.ok),by={};
+  rows.forEach(r=>(by[r.id]=by[r.id]||[]).push(r));
+  const out=Object.entries(by).map(([id,a])=>{
+    const avg=f=>a.reduce((s,r)=>s+f(r),0)/a.length;
+    return{id,name:(a.find(r=>r.name)||{}).name||'',prod:(a.find(r=>r.typ||r.produkt)||{}).typ||(a[0].produkt||''),
+      n:a.length,total:avg(r=>r.total),q:avg(r=>r.q),p:avg(r=>r.pscore),unit:avg(r=>r.unit)};
+  });
+  out.sort((a,b)=>b.total-a.total||b.q-a.q||a.unit-b.unit);
+  return out;
+}
+function allSets(){return [Object.assign({},S,{erf:S.meta.erf||'Ich'}),...S.imports.map(d=>({g:d.g,e:d.e,erf:d.meta?.erf||'Import'}))]}
+const f1=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1,minimumFractionDigits:1});
+const f2=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2,minimumFractionDigits:2});
+
+function table(c,r){
+  if(!r.length)return '<p class="legend">Noch keine vollständigen Bewertungen. Alle Scores sowie Preis und Menge/Portion müssen erfasst sein.</p>';
+  return `<table><tr><th>#</th><th>ID / Stand</th><th>Ø Pkt</th><th>Tests</th><th>Ø Qual.</th><th>${c==='g'?'€/100ml':'€/Einheit'}</th></tr>`+
+   r.map((x,i)=>`<tr class="${i===0?'win':''}"><td>${i+1}</td><td>${x.id}<br><small>${esc(x.name)}${c==='e'&&x.prod?' · '+esc(x.prod):''}</small></td><td class="n">${f1(x.total)}</td><td class="n">${x.n}${x.n<2?' ⚠':''}</td><td class="n">${f1(x.q)}</td><td class="n">${f2(x.unit)}</td></tr>`).join('')+'</table>';
+}
+function renderAuswertung(){
+  const sets=allSets(),g=rank('g',sets),e=rank('e',sets);
+  const win=(r,l,ic)=>r.length?`<div class="card ${l==='e'?'food':''}"><h3>${ic} ${l==='g'?'Goldener Becher':'Goldene Gabel'}</h3><b>${r[0].id} ${esc(r[0].name)}</b><br>${f1(r[0].total)} / 100 Punkte · ${r[0].n} Test(s)${r[0].n<2?'<br><small>⚠ Mindestziel 2 Testende noch nicht erreicht</small>':''}</div>`:'';
+  $('auswertung').innerHTML=`<div class="hint">Gesamtpunktzahl = 20 × gewichtete Scores. Getränke: 40 % Qualität, 30 % Preis, 15 % Service, 15 % Präsentation. Essen: 40 % Qualität, 25 % Preis, 20 % Portion, 15 % Service. Preis-Score = 5 × günstigster Einheitspreis ÷ eigener Einheitspreis (nur gleiche Produktklasse). Promille zählen nicht. Datenbasis: ${sets.length} Datensatz/Datensätze (${S.imports.length} importiert).</div>
+  ${win(g,'g','🥇')}<h2>Getränke</h2>${table('g',g)}${win(e,'e','🥇')}<h2>Essen</h2>${table('e',e)}
+  <p class="legend">Gleiche Punktzahl: höhere mittlere Qualität, danach niedrigerer Preis. Nicht vergleichbare Essensportionen/Produkttypen bilden je eine eigene Preisgruppe (Produkttyp + Einheit); bei nur einem Stand in der Gruppe ist der Preis-Score 5 – Vergleichbarkeit vorab im Team prüfen.</p>`;
+}
+
+// ---------- Quiz ----------
+function renderQuiz(){
+  $('quiz').innerHTML=QUIZ.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="chips" style="flex-direction:column">${q.slice(1).map((o,j)=>`<button class="${S.quiz[i]===j?'on':''}" onclick="setQ(${i},${j})">${o[0]} (${o[1]})</button>`).join('')}</div></div>`).join('');
+  const done=S.quiz.every(v=>v!==null);
+  const pts=S.quiz.reduce((s,v,i)=>s+(v===null?0:QUIZ[i][v+1][1]),0);
+  const t=TITEL.find(x=>pts<=x[0])||TITEL[TITEL.length-1];
+  $('quiz-res').innerHTML=`<div class="card"><h3>🏆 Dein Weihnachtsmarkt-Status</h3><b>${pts} GGP</b>${done?'':' (noch nicht alle Fragen beantwortet)'}<br><b>${t[1]}</b><br>${t[2]}<br><br><small>0–3 · 4–7 · 8–12 · 13–17 · 18–21 Punkte</small></div>`;
+}
+function setQ(i,j){S.quiz[i]=S.quiz[i]===j?null:j;save();renderQuiz()}
+
+// ---------- Export / Import ----------
+function download(name,text,type){
+  try{
+    const file=new File([text],name,{type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+  }catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function exportJson(){download('gluehwein_'+(S.meta.erf||'tester').replace(/\W+/g,'_')+'.json',JSON.stringify({meta:S.meta,g:S.g,e:S.e,quiz:S.quiz}),'application/json')}
+function importJson(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.meta||!Array.isArray(d.g)||!Array.isArray(d.e))throw 0;
+    const idx=S.imports.findIndex(x=>x.meta.erf&&x.meta.erf===d.meta.erf);
+    if(idx>=0)S.imports[idx]=d;else S.imports.push(d);
+    save();renderImports();alert('Import: '+(d.meta.erf||'unbekannt'))}catch(e){alert('Datei ungültig.')}inp.value=''};
+  r.readAsText(f);
+}
+function renderImports(){
+  $('imp-list').innerHTML=S.imports.length?'<p class="legend">Importierte Tester:</p>'+S.imports.map((d,i)=>`<div class="row" style="align-items:center;margin-bottom:6px"><div>${esc(d.meta.erf||'Import')} (${d.g.length} G / ${d.e.length} E)</div><div style="flex:0"><button class="btn sec sm" onclick="delImp(${i})">✕</button></div></div>`).join(''):'';
+}
+function delImp(i){S.imports.splice(i,1);save();renderImports()}
+function exportCsv(){
+  const sets=allSets(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  let out='Kategorie;Erfasser;ID;Stand;Produkt;Preis;Menge/Portion;Einheit;Pfand;Qualitaet;Service;Praesentation/Portion;Promille;Preis-Score;Gesamt;Notiz\n';
+  ['g','e'].forEach(c=>calc(c,sets).forEach(r=>{const x=r.x;
+    out+=[c==='g'?'Getraenke':'Essen',r.tester,x.id,x.name,c==='g'?x.produkt:x.typ,x.preis,c==='g'?x.menge:x.portion,c==='g'?'ml':x.einheit,x.pfand||'',x.q??'n.b.',x.s??'n.b.',(c==='g'?x.p:x.po)??'n.b.',x.pm||'',r.pscore!=null?f2(r.pscore):'',r.ok?f1(r.total):'n.b.',x.notiz].map(q).join(';')+'\n'}));
+  download('gluehwein_auswertung.csv','\ufeff'+out,'text/csv');
+}
+function resetAll(){if(confirm('Wirklich ALLE Daten auf diesem Handy löschen? Vorher exportieren!')&&confirm('Endgültig löschen?')){localStorage.removeItem(KEY);location.reload()}}
+
+// ---------- Start ----------
+renderList('g');renderList('e');renderQuiz();renderImports();
+if(!S.g.length)addEntry('g');
+if(!S.e.length)addEntry('e');
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+window.addEventListener('unhandledrejection',e=>e.preventDefault());
+// Speicher-Selbsttest: Warnbanner, falls der Browser Speichern blockiert
+(function(){
+  let ok=false;
+  try{localStorage.setItem('__t','1');ok=localStorage.getItem('__t')==='1';localStorage.removeItem('__t')}catch(e){}
+  if(!ok){
+    const b=document.createElement('div');b.className='hint';b.style.borderLeftColor='#ec0016';
+    b.innerHTML='<b>⚠ Speichern nicht möglich.</b> Die Seite läuft in einer Vorschau oder im privaten Modus. Öffne sie direkt in <b>Safari</b> über die Web-Adresse (nicht aus Mail, Teams- oder Dateivorschau). Bis dahin gehen Eingaben beim Schließen verloren. Nutze „Exportieren“ zur Sicherung.';
+    document.querySelector('main').prepend(b);
+    $('saved').textContent='⚠ nicht gespeichert';$('saved').style.color='#ec0016';
+  }
+})();
+</script>
+</body>
+</html>
