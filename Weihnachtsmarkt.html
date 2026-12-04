@@ -41,6 +41,23 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
 .q{background:#fff;border-radius:8px;padding:10px;margin-bottom:10px}
 .q p{margin:0 0 8px;font-size:.9rem;font-weight:bold}
 .q .chips button{font-size:.75rem;padding:8px 2px}
+.stat{display:flex;gap:8px;border-left-color:var(--green)}
+.stat div{flex:1;background:var(--bg);border-radius:6px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.4rem;color:var(--red)}
+.stat small{color:var(--gray);font-size:.72rem;text-transform:uppercase}
+.acc{background:#fff;border-radius:8px;margin-bottom:12px;border:1px solid var(--line)}
+.acc summary{padding:14px;font-weight:bold;font-size:.95rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:'▾';color:var(--gray)}
+.acc[open] summary::after{content:'▴'}
+.acc[open] summary{border-bottom:1px solid var(--line)}
+.acc-body{padding:12px 14px 14px}
+.rules{margin:0 0 14px;padding-left:20px;font-size:.88rem;line-height:1.45}
+.rules li{margin-bottom:8px}
+.scale{max-width:320px}
+.scale td:first-child{width:60px;font-weight:bold;color:var(--red)}
+.danger{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center}
+.link-danger{background:none;border:0;color:var(--red);font-size:.82rem;text-decoration:underline;font-family:inherit;padding:8px}
 .title{background:#fff;border-left:4px solid var(--red);padding:12px;border-radius:6px;font-size:.9rem;margin-top:10px}
 </style>
 </head>
@@ -54,16 +71,44 @@ h2{font-size:1rem;border-bottom:2px solid var(--red);padding-bottom:4px}
     <div class="row"><div><label>Datum/Uhrzeit</label><input id="m-dat" type="datetime-local"></div></div>
     <label>Wetter / Andrang</label><input id="m-wet" placeholder="z. B. 2 °C, viel los">
   </div>
-  <div class="hint"><b>Spielregeln:</b> Pro Stand genau ein gekauftes Produkt. Preis ohne Pfand, Pfand separat. Mind. 2 unabhängige Jurymitglieder je Stand. Skala: 0 nicht akzeptabel · 1 schwach · 2 unterdurchschnittlich · 3 solide · 4 gut · 5 hervorragend. Fehlende Werte = n. b. (Stand zählt dann nicht in der Wertung). Stand-IDs (G01…, E01…) vorab im Team abstimmen, damit sich die Bewertungen zusammenführen lassen.</div>
-  <div class="card"><h3>Daten sichern &amp; teilen</h3>
-    <p class="legend">Die Daten liegen dauerhaft in diesem Browser auf dem Handy. Zum Zusammenführen: Export als Datei und beim Teamkollegen/bei dir importieren.</p>
-    <button class="btn" onclick="exportJson()">⬇ Meine Daten exportieren (JSON)</button>
-    <button class="btn sec" onclick="document.getElementById('imp').click()">⬆ Daten eines anderen Testers importieren</button>
-    <input type="file" id="imp" accept=".json,application/json" hidden onchange="importJson(this)">
-    <button class="btn sec" onclick="exportCsv()">⬇ Auswertung als CSV</button>
-    <div id="imp-list"></div>
-    <button class="btn sec" onclick="resetAll()" style="color:var(--red)">🗑 Alle meine Daten löschen</button>
-  </div>
+  <div class="card stat" id="stat"></div>
+
+  <details class="acc">
+    <summary>📖 Spielregeln &amp; Bewertungsskala</summary>
+    <div class="acc-body">
+      <ol class="rules">
+        <li><b>Ein Produkt je Stand:</b> Je Stand wird genau ein tatsächlich gekauftes Produkt bewertet.</li>
+        <li><b>Preis ohne Pfand:</b> Das rückerstattbare Pfand wird separat notiert.</li>
+        <li><b>Mindestens 2 Testende</b> je Stand, unabhängig voneinander.</li>
+        <li><b>Vergleichbar bleiben:</b> Getränke nur in gleicher Produktklasse, Essen nur im gleichen Produkttyp.</li>
+        <li><b>Fehlende Werte</b> als „n.b.“ markieren. Der Stand zählt dann nicht in der Wertung.</li>
+        <li><b>Stand-IDs</b> (G01…, E01…) vorab im Team abstimmen, damit sich die Bewertungen zusammenführen lassen.</li>
+      </ol>
+      <table class="scale"><tr><th>Punkte</th><th>Bedeutung</th></tr>
+        <tr><td class="n">0</td><td>Nicht akzeptabel</td></tr>
+        <tr><td class="n">1</td><td>Schwach</td></tr>
+        <tr><td class="n">2</td><td>Unterdurchschnittlich</td></tr>
+        <tr><td class="n">3</td><td>Solide</td></tr>
+        <tr><td class="n">4</td><td>Gut</td></tr>
+        <tr><td class="n">5</td><td>Hervorragend</td></tr>
+      </table>
+    </div>
+  </details>
+
+  <details class="acc">
+    <summary>💾 Daten sichern &amp; teilen</summary>
+    <div class="acc-body">
+      <p class="legend">Deine Daten liegen dauerhaft auf diesem Handy. Zum Zusammenführen exportierst du eine Datei, die jemand anderes importiert.</p>
+      <div class="row">
+        <div><button class="btn sec" onclick="exportJson()">⬇ Export</button></div>
+        <div><button class="btn sec" onclick="document.getElementById('imp').click()">⬆ Import</button></div>
+      </div>
+      <input type="file" id="imp" accept=".json,application/json" hidden onchange="importJson(this)">
+      <button class="btn sec" onclick="exportCsv()">Auswertung als CSV</button>
+      <div id="imp-list"></div>
+      <div class="danger"><button class="link-danger" onclick="resetAll()">Alle meine Daten löschen</button></div>
+    </div>
+  </details>
 </section>
 
 <section id="s-g">
@@ -121,7 +166,12 @@ const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replac
 let S=load();
 function blank(){return{meta:{erf:'',dat:'',wet:''},g:[],e:[],quiz:Array(7).fill(null),imports:[]}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.meta)return Object.assign(blank(),d)}catch(e){}return blank()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));const s=$('saved');s.textContent='● gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});s.style.color='#1a6e3e'}catch(e){const s=$('saved');s.textContent='⚠ Speichern fehlgeschlagen';s.style.color='#ec0016'}}
+function updStatus(){
+  const el=document.getElementById('stat');if(!el)return;
+  const done=(c)=>calc(c,[S]).filter(r=>r.ok).length;
+  el.innerHTML=`<div><b>${S.g.length}</b><small>Getränke erfasst</small></div><div><b>${S.e.length}</b><small>Essen erfasst</small></div><div><b>${done('g')+done('e')}</b><small>vollständig bewertet</small></div>`;
+}
+function save(){updStatus();try{localStorage.setItem(KEY,JSON.stringify(S));const s=$('saved');s.textContent='● gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});s.style.color='#1a6e3e'}catch(e){const s=$('saved');s.textContent='⚠ Speichern fehlgeschlagen';s.style.color='#ec0016'}}
 
 // ---------- Navigation ----------
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
@@ -273,7 +323,7 @@ function exportCsv(){
 function resetAll(){if(confirm('Wirklich ALLE Daten auf diesem Handy löschen? Vorher exportieren!')&&confirm('Endgültig löschen?')){localStorage.removeItem(KEY);location.reload()}}
 
 // ---------- Start ----------
-renderList('g');renderList('e');renderQuiz();renderImports();
+renderList('g');renderList('e');renderQuiz();renderImports();updStatus();
 if(!S.g.length)addEntry('g');
 if(!S.e.length)addEntry('e');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
